@@ -1,0 +1,19 @@
+# Throwaway Postgres for the e2e suite (e2e/scripts/db.mjs). Data lives in memory (tmpfs):
+# every `up` after a `down` starts empty. Port 54329, so it never meets a Postgres on 5432.
+name: godee-e2e
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: godee
+      POSTGRES_PASSWORD: godee
+      POSTGRES_DB: godee_e2e
+    ports:
+      - '127.0.0.1:54329:5432'
+    tmpfs:
+      - /var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U godee -d godee_e2e']
+      interval: 1s
+      timeout: 3s
+      retries: 30

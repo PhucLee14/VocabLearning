@@ -40,6 +40,8 @@ const csp = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  // The e2e suite (e2e/) builds and serves its own copy in .next-e2e, so it can run beside `npm run dev`.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   // The browser only ever calls same-origin /api/*; Next.js proxies it to the backend.
   // This keeps the future auth cookie first-party (browsers block third-party cookies).
   async rewrites() {

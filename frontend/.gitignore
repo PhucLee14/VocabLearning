@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# e2e build (e2e/scripts/serve.mjs)
+/.next-e2e/

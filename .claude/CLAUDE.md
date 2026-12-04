@@ -118,10 +118,16 @@ Multi-user English vocabulary learning web app, named **Godee** (renamed from "V
 ## Commands
 
 Backend:
-- `npm run start:dev`, `npm test`, `npm run test:e2e`, `npm run lint`
+- `npm run start:dev`, `npm test`, `npm run test:e2e` (vitest + supertest; still reads `backend/.env`, i.e. the **production** DB: read-only requests only), `npm run lint`
 - Database: `npm run db:migrate -- --name x`, `npm run db:deploy`, `npm run db:seed`, `npm run db:studio`
 - Admin role: `npm run admin:role -- <email>` (or `--revoke`)
 - Words: `npm run words:cefrj` (A1–C2 lists from CEFR-J + Octanove into `scripts/words/out/`, gitignored), `npm run words:enrich -- <list.csv|json> [--concurrency 4]` (free sources, cached in `scripts/words/.cache`), then `npm run words:import -- <file> --dry-run` / without `--dry-run`. Audio links on `api.dictionaryapi.dev` are blocked (403) and dropped on import (`BLOCKED_AUDIO_HOSTS`); `npm run words:clear-audio` removes them from the DB. Sources, licences and attribution: `docs/DATA_SOURCES.md`. Never call these external APIs from request handlers. Cambridge Dictionary content must not be scraped (licensed API only).
 
 Frontend:
 - `npm run dev`, `npm run typecheck`, `npm run lint`, `npm run build`
+
+End-to-end (`e2e/`, Playwright; see `e2e/README.md`):
+- `npm test` in `e2e/` starts a throwaway Postgres in Docker (OrbStack; `docker` may not be on PATH, `scripts/db.mjs` falls back to `~/.orbstack/bin/docker`), the backend on **4399** and a production build of the frontend on **3399**, runs the tests, then stops everything and removes the DB. About a minute cold.
+- It never touches production: the backend runs from `backend/.e2e-dist` (not `dist/`, so `start:dev` is safe) without a `.env`, with every variable overridden in `e2e/scripts/env.mjs`, and `assertLocalDb` refuses a non-local URL. The frontend builds into `frontend/.next-e2e` (`NEXT_DIST_DIR` in `next.config.ts`), so it runs beside `npm run dev`; `serve.mjs` restores `next-env.d.ts` and `tsconfig.json` after that build.
+- Mail is read from the backend's log (`lastMailTo` in `tests/fixtures.ts`); the `page` fixture empties `rate_limits` before each test.
+- Selectors: after a client-side navigation Next 16 keeps the previous page in the DOM, hidden, so use `getByRole` (skips hidden elements); a form's alert lives in `getByRole('main')` (Next adds an empty `role="alert"`). Tag a test `@mobile` to run it on the phone layout too.

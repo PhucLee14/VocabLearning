@@ -16,3 +16,6 @@ coverage
 # words:enrich HTTP cache, and generated word lists (CEFR-J is cited, not redistributed)
 /scripts/words/.cache
 /scripts/words/out
+
+# e2e build (e2e/scripts/serve.mjs), kept apart from dist/ (used by start:dev)
+/.e2e-dist
